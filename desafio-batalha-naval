@@ -1,0 +1,95 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define TAM 5       // tamanho do tabuleiro (5x5)
+#define NAVIOS 3    // quantidade de navios
+#define TENTATIVAS 10
+
+void mostrarTabuleiro(char tab[TAM][TAM]) {
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            printf("%c ", tab[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
+
+int main() {
+    char tabuleiroVisivel[TAM][TAM];
+    char tabuleiroNavios[TAM][TAM];
+    int tentativas = TENTATIVAS;
+    int acertos = 0;
+
+    srand(time(NULL));
+
+    // Inicializa os tabuleiros
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            tabuleiroVisivel[i][j] = '~';  // água
+            tabuleiroNavios[i][j] = ' ';  // vazio (sem navio)
+        }
+    }
+
+    // Sorteia navios
+    int count = 0;
+    while (count < NAVIOS) {
+        int x = rand() % TAM;
+        int y = rand() % TAM;
+
+        if (tabuleiroNavios[x][y] == ' ') {
+            tabuleiroNavios[x][y] = 'N';
+            count++;
+        }
+    }
+
+    printf("=== BATALHA NAVAL - ESTÁCIO ===\n\n");
+
+    while (tentativas > 0 && acertos < NAVIOS) {
+        printf("Tabuleiro:\n");
+        mostrarTabuleiro(tabuleiroVisivel);
+        printf("Tentativas restantes: %d\n", tentativas);
+
+        int linha, coluna;
+        printf("Digite a linha (0 a 4): ");
+        scanf("%d", &linha);
+        printf("Digite a coluna (0 a 4): ");
+        scanf("%d", &coluna);
+
+        // Valida coordenada
+        if (linha < 0 || linha >= TAM || coluna < 0 || coluna >= TAM) {
+            printf("Coordenada inválida!\n\n");
+            continue;
+        }
+
+        // Verifica se já foi tentado
+        if (tabuleiroVisivel[linha][coluna] != '~') {
+            printf("Você já tentou essa posição!\n\n");
+            continue;
+        }
+
+        // Acerto ou erro
+        if (tabuleiroNavios[linha][coluna] == 'N') {
+            printf("🎯 ACERTOU um navio!\n\n");
+            tabuleiroVisivel[linha][coluna] = 'X';
+            acertos++;
+        } else {
+            printf("💦 Errou!\n\n");
+            tabuleiroVisivel[linha][coluna] = 'O';
+        }
+
+        tentativas--;
+    }
+
+    printf("=== FIM DE JOGO ===\n");
+    mostrarTabuleiro(tabuleiroVisivel);
+
+    if (acertos == NAVIOS) {
+        printf("🏆 Você ganhou! Todos os navios foram destruídos.\n");
+    } else {
+        printf("💥 Você perdeu! Os navios sobreviveram.\n");
+    }
+
+    return 0;
+}
